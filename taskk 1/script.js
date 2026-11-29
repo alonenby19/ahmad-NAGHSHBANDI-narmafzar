@@ -1,19 +1,3 @@
-
-const loginForm = document.getElementById("loginForm");
-const message = document.getElementById("message");
-
-loginForm.addEventListener("submit", function (event) {
-    event.preventDefault();
-
-    const email = document.getElementById("email").value;
-    const password = document.getElementById("password").value;
-
-    if (email.trim() === "" || password.trim() === "") {
-        message.textContent = "لطفاً تمام فیلدها را پر کنید.";
-        message.style.color = "#f87171";
-        return;
-    }
-
-    message.textContent = "فرم با موفقیت بررسی شد!";
-    message.style.color = "#4ade80";
-});
+const form=document.getElementById("loginForm"), message=document.getElementById("formMessage"), button=document.getElementById("loginButton"), pass=document.getElementById("password");
+document.getElementById("togglePassword").addEventListener("click",e=>{const show=pass.type==="password";pass.type=show?"text":"password";e.currentTarget.textContent=show?"پنهان":"نمایش";});
+form.addEventListener("submit",async e=>{e.preventDefault();message.textContent="";const email=document.getElementById("email").value.trim().toLowerCase(),password=pass.value;if(!email||!password){message.textContent="لطفاً ایمیل و رمز عبور را وارد کنید.";message.className="form-message error";return;}button.disabled=true;button.textContent="در حال بررسی...";try{const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});const d=await r.json();if(!r.ok)throw Error(d.message||"ورود انجام نشد.");message.textContent="ورود موفقیت‌آمیز بود. خوش آمدید "+d.user.email;message.className="form-message success";}catch(err){message.textContent=err.message||"ارتباط با سرور برقرار نشد.";message.className="form-message error";}finally{button.disabled=false;button.textContent="ورود به حساب";}});
